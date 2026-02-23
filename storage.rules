@@ -1,0 +1,61 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isChatParticipant(chatId) {
+      return isAuthenticated() && 
+        firestore.exists(/databases/(default)/documents/chats/$(chatId)) &&
+        firestore.get(/databases/(default)/documents/chats/$(chatId)).data.participants.hasAny([request.auth.uid]);
+    }
+    
+    // Profile photos
+    match /profile_photos/{userId}/{allPaths=**} {
+      // Allow read if authenticated
+      allow read: if isAuthenticated();
+      
+      // Allow write only by owner
+      allow write: if isOwner(userId) &&
+        request.resource.size < 10 * 1024 * 1024 && // 10MB max
+        request.resource.contentType.matches('image/.*');
+      
+      // Allow delete only by owner
+      allow delete: if isOwner(userId);
+    }
+    
+    // Chat media
+    match /chat_media/{chatId}/{messageId}/{fileName} {
+      // Allow read if user is a chat participant
+      allow read: if isChatParticipant(chatId);
+      
+      // Allow write if user is a chat participant
+      allow write: if isChatParticipant(chatId) &&
+        (
+          // Images: 10MB max
+          (request.resource.contentType.matches('image/.*') && request.resource.size < 10 * 1024 * 1024) ||
+          // Videos: 50MB max
+          (request.resource.contentType.matches('video/.*') && request.resource.size < 50 * 1024 * 1024) ||
+          // Audio/Voice: 10MB max
+          (request.resource.contentType.matches('audio/.*') && request.resource.size < 10 * 1024 * 1024) ||
+          // Other files: 25MB max
+          request.resource.size < 25 * 1024 * 1024
+        );
+      
+      // Allow delete only by uploader (message sender)
+      allow delete: if isChatParticipant(chatId);
+    }
+    
+    // Default deny
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

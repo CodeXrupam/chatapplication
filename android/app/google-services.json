@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "1094757259866",
+    "project_id": "chatapp-211b6",
+    "storage_bucket": "chatapp-211b6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1094757259866:android:6e2a3615b9471d1458d663",
+        "android_client_info": {
+          "package_name": "com.example.univers_chat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1094757259866-j86h8l6f9oathnj4p4bdo6fs1vs4470o.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBXFxB840qBRH6ZH_vpZmA0oFcGyazvZgc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1094757259866-j86h8l6f9oathnj4p4bdo6fs1vs4470o.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
